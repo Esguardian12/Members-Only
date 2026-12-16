@@ -47,5 +47,28 @@ function signUp(req, res) {
 }
 
 const signUpPost = [
-    validate
-]
+    validateSignUp,
+    async (req, res, next) => {
+        const errors = validationResult(req);
+        const { firstName, lastName, username, password } = req.body;
+
+        if (!errors.isEmpty()) {
+            return res.render("sign-up", { 
+                errors: errors.array(), 
+                formData: { firstName, lastName, username },
+        });
+    }
+        try {
+            const hashedPassword = await bcrypt.hash(password, 10);
+            await db.createUser(firstName, lastName, username, hashedPassword);
+            res.direct("/");
+        } catch (err) {
+            return next(err);
+        }
+    },
+];
+
+module.exports = {
+    signUpGet,
+    signPost,
+};
